@@ -1,6 +1,10 @@
 # Sistema de Gestión de Concesionaria Multimarcas (Java)
 ## UTN FRRe — Tecnicatura Universitaria en Programación
-### Cátedra: Programación II — Comisiones 2 y 3 (Año 2026)
+### Cátedra: Programación II — Comisiones 2 (Año 2026)
+
+Integrantes:
+Ortiz, Silvina Ailin    · Legajo N.º 31144
+Miño Foschiatti, Alex Jesús  · Legajo N.º 31179
 
 ---
 
