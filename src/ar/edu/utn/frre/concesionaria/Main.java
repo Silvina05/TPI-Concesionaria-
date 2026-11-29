@@ -7,48 +7,26 @@ import ar.edu.utn.frre.concesionaria.persistencia.RepositorioVehiculosArchivo;
 import ar.edu.utn.frre.concesionaria.presentacion.MenuConsola;
 import ar.edu.utn.frre.concesionaria.servicio.ConcesionariaServicio;
 
-/**
- * Punto de Entrada Principal (Bootstrap y Main) del Sistema de Concesionaria Multimarcas.
- * <p>
- * Responsable de inicializar el entorno y coordinar el ensamblaje de las distintas
- * capas de la aplicación siguiendo los principios de la Arquitectura en Capas:
- * </p>
- * 
- * <h3>Ciclo de Inicialización (Inyección de Dependencias Manual):</h3>
- * <ol>
- *   <li><b>Capa de Datos / Persistencia:</b> Se instancia {@link RepositorioVehiculosArchivo}
- *       haciendo referencia a la interfaz {@link IRepositorio}&lt;{@link Vehiculo}&gt;.</li>
- *   <li><b>Capa de Negocio / Servicio:</b> Se inyecta la instancia del repositorio en
- *       {@link ConcesionariaServicio}, desacoplando la lógica de negocio de los detalles de I/O.</li>
- *   <li><b>Capa de Presentación / Vista:</b> Se inyecta el servicio en {@link MenuConsola},
- *       encargado exclusivo de la entrada de datos por teclado y salida por pantalla.</li>
- *   <li><b>Arranque del Sistema:</b> Se invoca el método {@code menu.iniciar()} para dar paso
- *       al bucle interactivo de opciones.</li>
- * </ol>
- * 
- * Cumple con el Eje Técnico N° 2: "Arquitectura en Capas: Diseño vs. Negocio".
- */
+//Clase principal: acá empieza el programa.
+//Arma las 3 capas (repositorio → servicio → menú) y las conecta entre si
 public class Main {
 
-    /**
-     * Método estático de arranque de la Máquina Virtual de Java (JVM).
-     * 
-     * @param args Argumentos de línea de comandos (no requeridos para esta aplicación).
-     */
+    // Punto de entrada: crea las capas y abre el menu
+    // Si algo falla al iniciar, muestra el error
     public static void main(String[] args) {
         System.out.println("Iniciando Sistema de Gestión de Concesionaria Multimarcas...");
 
         try {
-            // 1. Capa de Persistencia: Creación del repositorio genérico
+            // 1. Capa de Persistencia: Creación del repositorio genérico. Se encarga de guardar y leer el archivo
             IRepositorio<Vehiculo> repositorio = new RepositorioVehiculosArchivo();
 
-            // 2. Capa de Negocio: Inyección de persistencia en el servicio
+            // 2. Capa de Negocio: Inyección de persistencia en el servicio. Tiene las reglas y usa el repositorio
             ConcesionariaServicio servicio = new ConcesionariaServicio(repositorio);
 
-            // 3. Capa de Presentación: Menú de consola interactivo
+            // 3. Capa de Presentación: Menú de consola interactivo, lo que ve y usa el usuario en la consola
             MenuConsola menu = new MenuConsola(servicio);
 
-            // 4. Iniciar ejecución interactiva
+            // 4. Iniciar ejecución interactiva(Arranca el programa)
             menu.iniciar();
 
         } catch (PersistenciaException e) {
