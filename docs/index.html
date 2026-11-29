@@ -709,118 +709,16 @@ public static final String RUTA_ARCHIVO_DEFECTO = "data/mi_nuevo_stock.dat";</di
             </div>
             <p>Estructura arquitectónica y relaciones de herencia, realización de interfaces y dependencias entre capas:</p>
 
-            <div class="uml-box" style="margin-top: 1.2rem;">
-                <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
-                    <!-- Vendible -->
-                    <div class="diagram-node" style="width: 280px; border-style: dashed;">
-                        <div class="diagram-node-title">&laquo;interface&raquo;<br>Vendible</div>
-                        <div>+ calcularPrecioFinal(): double</div>
-                        <div>+ aplicarDescuento(pct: double): void</div>
-                        <div>+ getPrecioBase(): double</div>
-                    </div>
-
-                    <!-- Comparable -->
-                    <div class="diagram-node" style="width: 280px; border-style: dashed;">
-                        <div class="diagram-node-title">&laquo;interface&raquo;<br>Comparable&lt;Vehiculo&gt;</div>
-                        <div>+ compareTo(otro: Vehiculo): int</div>
-                    </div>
-
-                    <!-- IRepositorio -->
-                    <div class="diagram-node" style="width: 320px; border-style: dashed;">
-                        <div class="diagram-node-title">&laquo;interface&raquo;<br>IRepositorio&lt;T&gt;</div>
-                        <div>+ guardar(entidad: T): void</div>
-                        <div>+ eliminar(id: String): void</div>
-                        <div>+ guardarTodos(lista: List&lt;T&gt;): void</div>
-                        <div>+ cargarTodos(): List&lt;T&gt;</div>
-                    </div>
-                </div>
-
-                <div style="text-align: center; font-size: 1.5rem; margin: 0.5rem 0; color: #0056b3;">▲ implements</div>
-
-                <!-- Vehiculo -->
-                <div style="display: flex; justify-content: center;">
-                    <div class="diagram-node" style="width: 520px; background-color: #e8f4fd;">
-                        <div class="diagram-node-title">{abstract} Vehiculo</div>
-                        <div>- patente: String | - marca: String | - modelo: String</div>
-                        <div>- anio: Integer | - color: String | - precioBase: Double</div>
-                        <div>- condicion: CondicionVehiculo | - kilometraje: Integer</div>
-                        <div>- tipo: TipoVehiculo</div>
-                        <div style="border-top: 1px dashed #b8daff; margin-top: 0.4rem; padding-top: 0.4rem;">
-                            + {abstract} mostrarFichaTecnica(): String<br>
-                            + {abstract} calcularImpuestoCategoria(): double<br>
-                            + calcularPrecioFinal(): double<br>
-                            + equals(o: Object): boolean<br>
-                            + hashCode(): int<br>
-                            + toString(): String
-                        </div>
-                    </div>
-                </div>
-
-                <div style="text-align: center; font-size: 1.5rem; margin: 0.5rem 0; color: #0056b3;">▲ extends (Herencia)</div>
-
-                <!-- Subclases -->
-                <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
-                    <div class="diagram-node" style="width: 280px;">
-                        <div class="diagram-node-title">Auto</div>
-                        <div>- cantidadPuertas: Integer</div>
-                        <div>- tipoCarroceria: TipoCarroceria</div>
-                        <div style="border-top: 1px dashed #b8daff; margin-top: 0.4rem; padding-top: 0.4rem;">
-                            + calcularImpuestoCategoria(): double<br>
-                            + mostrarFichaTecnica(): String
-                        </div>
-                    </div>
-
-                    <div class="diagram-node" style="width: 280px;">
-                        <div class="diagram-node-title">Camioneta</div>
-                        <div>- capacidadCargaKg: Double</div>
-                        <div>- es4x4: Boolean</div>
-                        <div style="border-top: 1px dashed #b8daff; margin-top: 0.4rem; padding-top: 0.4rem;">
-                            + calcularImpuestoCategoria(): double<br>
-                            + mostrarFichaTecnica(): String
-                        </div>
-                    </div>
-
-                    <div class="diagram-node" style="width: 280px;">
-                        <div class="diagram-node-title">Moto</div>
-                        <div>- cilindradaCc: Integer</div>
-                        <div>- estiloMoto: EstiloMoto</div>
-                        <div style="border-top: 1px dashed #b8daff; margin-top: 0.4rem; padding-top: 0.4rem;">
-                            + calcularImpuestoCategoria(): double<br>
-                            + mostrarFichaTecnica(): String
-                        </div>
-                    </div>
-                </div>
-
-                <div style="margin-top: 2rem; border-top: 2px solid var(--border); padding-top: 1.5rem;">
-                    <h3 style="font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--primary);">Capas de Negocio, Persistencia y Presentación</h3>
-                    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem;">
-                        <div class="diagram-node" style="flex: 1; min-width: 260px;">
-                            <div class="diagram-node-title">RepositorioVehiculosArchivo</div>
-                            <div>implements IRepositorio&lt;Vehiculo&gt;</div>
-                            <div>- rutaArchivo: String</div>
-                            <div>+ guardar(v: Vehiculo): void</div>
-                            <div>+ cargarTodos(): List&lt;Vehiculo&gt;</div>
-                        </div>
-
-                        <div class="diagram-node" style="flex: 1; min-width: 260px;">
-                            <div class="diagram-node-title">ConcesionariaServicio</div>
-                            <div>- listaStock: List&lt;Vehiculo&gt; (ArrayList)</div>
-                            <div>- indiceStock: Map&lt;String, Vehiculo&gt; (HashMap)</div>
-                            <div>- repositorio: IRepositorio&lt;Vehiculo&gt;</div>
-                            <div>+ registrarVehiculo(v: Vehiculo)</div>
-                            <div>+ buscarPorPatente(p: String): Vehiculo</div>
-                            <div>+ filtrarPorTipo(...) / filtrarPorCondicion(...)</div>
-                        </div>
-
-                        <div class="diagram-node" style="flex: 1; min-width: 260px;">
-                            <div class="diagram-node-title">MenuConsola</div>
-                            <div>- servicio: ConcesionariaServicio</div>
-                            <div>- scanner: Scanner</div>
-                            <div>+ iniciar(): void</div>
-                            <div>+ leerEnteroSeguro(...)</div>
-                        </div>
-                    </div>
-                </div>
+            <div class="uml-box" style="margin-top: 1.2rem; text-align: center;">
+                <a href="img/diagrama-uml.png" target="_blank" title="Clic para abrir en tamaño completo">
+                    <img src="img/diagrama-uml.png"
+                         alt="Diagrama de clases UML completo del sistema de Concesionaria Multimarcas, organizado por capas: presentación, servicio, persistencia, modelo y excepciones"
+                         style="max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px;">
+                </a>
+                <p style="margin-top: 0.8rem; font-size: 0.9rem; color: #6c757d;">
+                    Clic en la imagen para verla en tamaño completo. Colores: azul = presentación, verde = servicio,
+                    naranja = persistencia, amarillo = modelo, gris = enums, rojo = excepciones.
+                </p>
             </div>
         </div>
     </section>
