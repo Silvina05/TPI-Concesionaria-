@@ -19,6 +19,17 @@ package ar.edu.utn.frre.concesionaria.modelo;
  *   <li><b>Encapsulamiento:</b> Métodos accesores y mutadores para atributos propios.</li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es tanto un POJO como un JavaBean:</b>
+ * </p>
+ * <ul>
+ *   <li><b>Es un POJO:</b> Es un objeto ordinario de Java (Plain Old Java Object) sin acoplamientos ajenos a Java SE.</li>
+ *   <li><b>Es un JavaBean:</b> Hereda {@link java.io.Serializable}, posee un constructor público sin argumentos ({@code public Moto()}),
+ *       encapsula sus atributos en forma estrictamente privada ({@code cilindradaCc}, {@code estiloMoto}) y expone
+ *       métodos públicos getters y setters.</li>
+ * </ul>
+ * 
  * Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".
  */
 public class Moto extends Vehiculo {

@@ -18,6 +18,19 @@ package ar.edu.utn.frre.concesionaria.modelo;
  *   <li><b>Encapsulamiento:</b> Atributos privados con métodos de acceso y mutación.</li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es tanto un POJO como un JavaBean:</b>
+ * </p>
+ * <ul>
+ *   <li><b>Es un POJO:</b> Porque no hereda de clases complejas de ningún framework ni implementa
+ *       APIs propietarias; es un objeto puro de Java SE.</li>
+ *   <li><b>Es un JavaBean:</b> Hereda la interfaz {@link java.io.Serializable} de {@link Vehiculo},
+ *       posee un constructor público sin argumentos ({@code public Auto()}), mantiene sus atributos
+ *       propios estrictamente privados ({@code cantidadPuertas}, {@code tipoCarroceria}) y expone
+ *       métodos getters y setters públicos convencionales.</li>
+ * </ul>
+ * 
  * Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".
  */
 public class Auto extends Vehiculo {

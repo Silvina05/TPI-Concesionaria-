@@ -30,6 +30,16 @@ import java.util.Scanner;
  *       bloques {@code try-catch} capturando {@link NumberFormatException} para resistir entradas no válidas.</li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es un POJO, pero NO es un JavaBean:</b>
+ * </p>
+ * <ul>
+ *   <li><b>Es un POJO:</b> Es un objeto simple Java puro para gestionar la interfaz de consola, sin depender de librerías GUI complejas.</li>
+ *   <li><b>No es un JavaBean:</b> No implementa {@code Serializable}, no posee constructor público vacío (exige el servicio
+ *       inyectado en su constructor) y no es una entidad de datos con propiedades getter/setter.</li>
+ * </ul>
+ * 
  * Cumple con los Ejes Técnicos N° 2, 8 y 9 del programa de la cátedra.
  */
 public class MenuConsola {

@@ -43,6 +43,14 @@ import java.util.List;
  * sin necesidad de alterar analizadores manuales de cadenas de texto (como split o delimitadores).
  * </p>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es un POJO, pero NO es un JavaBean:</b>
+ * Es un objeto plano Java (POJO) que implementa la interfaz de persistencia {@link IRepositorio}.
+ * No es un JavaBean porque constituye un componente de infraestructura / acceso a datos (DAO/Repository),
+ * no representa una entidad de modelo de dominio y no expone su estado mediante propiedades JavaBean (getters/setters).
+ * </p>
+ * 
  * Cumple con el Eje Técnico N° 11: "Persistencia de Datos (Archivos / BD SQL)".
  */
 public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {

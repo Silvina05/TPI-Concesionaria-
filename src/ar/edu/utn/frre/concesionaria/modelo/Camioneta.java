@@ -19,6 +19,17 @@ package ar.edu.utn.frre.concesionaria.modelo;
  *   <li><b>Encapsulamiento:</b> Métodos accesores y mutadores para los atributos propios.</li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es tanto un POJO como un JavaBean:</b>
+ * </p>
+ * <ul>
+ *   <li><b>Es un POJO:</b> Objeto Java sin dependencias de frameworks externos.</li>
+ *   <li><b>Es un JavaBean:</b> Cumple la especificación JavaBean al ser serializable (heredado de {@link Vehiculo}),
+ *       poseer constructor por defecto {@code public Camioneta()}, atributos privados ({@code capacidadCargaKg}, {@code es4x4})
+ *       y métodos getters y setters públicos.</li>
+ * </ul>
+ * 
  * Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".
  */
 public class Camioneta extends Vehiculo {

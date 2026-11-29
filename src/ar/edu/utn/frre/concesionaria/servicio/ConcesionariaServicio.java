@@ -38,6 +38,28 @@ import java.util.Map;
  *   </li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * <b>Es un POJO, pero NO es un JavaBean:</b>
+ * </p>
+ * <ul>
+ *   <li><b>¿Por qué es un POJO (Plain Old Java Object)?</b> Porque es un objeto Java simple y ordinario,
+ *       sin dependencias de librerías externas o anotaciones de frameworks como Spring (@Service) o EJB (@Stateless).
+ *       Toda la lógica está escrita en Java estándar.</li>
+ *   <li><b>¿Por qué NO es un JavaBean?</b>
+ *       <ol>
+ *         <li><b>No posee constructor vacío por defecto:</b> Requiere obligatoriamente un parámetro
+ *             ({@link IRepositorio}) en su constructor para garantizar la Inyección de Dependencias
+ *             y asegurar que el servicio nunca quede en un estado incompleto o nulo.</li>
+ *         <li><b>No implementa {@link java.io.Serializable}:</b> Las clases de servicio y lógica de negocio
+ *             no representan datos transportables ni entidades serializables, sino componentes de procesamiento.</li>
+ *         <li><b>No expone getters/setters para sus campos internos:</b> La lista de stock y el mapa indexado
+ *             están celosamente protegidos dentro del servicio; no se proveen setters que permitan reemplazarlos desde afuera,
+ *             garantizando la integridad de las reglas del negocio.</li>
+ *       </ol>
+ *   </li>
+ * </ul>
+ * 
  * Cumple con los Ejes Técnicos N° 2 ("Diseño vs. Negocio"), N° 6 ("Manejo de Excepciones")
  * y N° 10 ("Colecciones & Sobreescritura de Métodos").
  */

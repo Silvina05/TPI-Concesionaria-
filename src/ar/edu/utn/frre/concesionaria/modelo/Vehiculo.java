@@ -27,6 +27,28 @@ import java.io.Serializable;
  *       completo del objeto sea serializado en disco mediante flujos de bytes.</li>
  * </ul>
  * 
+ * <h3>Distinción Conceptual de la Cátedra: ¿Es un POJO o un JavaBean?</h3>
+ * <p>
+ * Esta clase califica formalmente como <b>AMBAS</b> cosas, cumpliendo con la regla fundamental:
+ * <i>"Todo JavaBean es un POJO, pero no todo POJO es un JavaBean"</i>.
+ * </p>
+ * <ul>
+ *   <li><b>¿Por qué es un POJO (Plain Old Java Object)?</b> Porque es un objeto Java plano,
+ *       simple y autónomo, libre de acoplamientos a frameworks pesados o librerías externas
+ *       (sin dependencias de Spring, Jakarta EE, EJB, etc.), utilizando exclusivamente Java SE estándar.</li>
+ *   <li><b>¿Por qué es un JavaBean?</b> Porque cumple estrictamente los 4 requisitos mandatorios del estándar:
+ *       <ol>
+ *         <li><b>Implementa {@link java.io.Serializable}:</b> Habilita la persistencia y reconstrucción
+ *             del objeto mediante flujos de bytes (Object Streams).</li>
+ *         <li><b>Constructor público sin argumentos:</b> Posee {@code public Vehiculo()} para que
+ *             los mecanismos de serialización y reflexión puedan instanciarlo dinámicamente.</li>
+ *         <li><b>Atributos estrictamente privados:</b> Todos los campos de estado son {@code private}.</li>
+ *         <li><b>Getters y Setters públicos con nomenclatura canónica:</b> Permiten el acceso y mutación
+ *             controlada siguiendo la convención {@code getPropiedad()} y {@code setPropiedad()}.</li>
+ *       </ol>
+ *   </li>
+ * </ul>
+ * 
  * Cumple con los Ejes Técnicos N° 1, 3, 4, 5, 10 y 11 del programa de la cátedra.
  */
 public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serializable {
