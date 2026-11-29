@@ -13,19 +13,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementación de Persistencia mediante Serialización de Objetos.
+ * Implementación de Persistencia mediante Serialización Nativa de Objetos en Java.
  * <p>
- * Se basa estrictamente en el material oficial de la cátedra (Unidad de Entrada/Salida:
- * diapositivas "java 7.pdf", páginas 14 a 19):
- * - {@link File}: Para verificar existencia del archivo.
- * - {@link FileOutputStream} y {@link ObjectOutputStream}: Para escribir el estado de los objetos (writeObject).
- * - {@link FileInputStream} y {@link ObjectInputStream}: Para recuperar los objetos del archivo (readObject).
- * - Manejo en bloques {@code try - catch - finally} con cierre explícito de flujos.
+ * Implementa el contrato {@link IRepositorio} para la entidad {@link Vehiculo}.
+ * Se basa rigurosamente en los contenidos oficiales de la cátedra Programación II
+ * (Unidad de Entrada y Salida - Archivos: diapositivas "java 7.pdf", páginas 14 a 19):
  * </p>
+ * 
+ * <h3>Flujo de Trabajo y Clases Empleadas:</h3>
+ * <ul>
+ *   <li><b>{@link java.io.File}:</b> Representa y valida la existencia del archivo físico
+ *       y de los directorios contenedores en el sistema de archivos del sistema operativo.</li>
+ *   <li><b>{@link java.io.FileOutputStream} &amp; {@link java.io.ObjectOutputStream}:</b>
+ *       Canalizan y transforman el grafo de objetos en memoria a una secuencia de bytes binarios
+ *       escritos en disco mediante el método {@code writeObject()}.</li>
+ *   <li><b>{@link java.io.FileInputStream} &amp; {@link java.io.ObjectInputStream}:</b>
+ *       Leen la secuencia de bytes del archivo y reconstruyen exactamente las instancias en memoria
+ *       mediante el método {@code readObject()}.</li>
+ *   <li><b>Patrón try-catch-finally con cierre explícito:</b> Todo flujo abierto se cierra
+ *       obligatoriamente dentro del bloque {@code finally} mediante {@code close()},
+ *       garantizando la liberación inmediata de los descriptores de archivo del sistema operativo
+ *       incluso en caso de excepciones imprevistas.</li>
+ * </ul>
+ * 
+ * <h3>Ventaja Técnica para la Modificación de Código:</h3>
  * <p>
- * Ventaja para el Coloquio: Al usar serialización nativa de Java, cualquier nuevo atributo
- * agregado en una instancia de Live Coding se persiste automáticamente sin necesidad de
- * modificar algoritmos complejos de parseo de cadenas.
+ * Al utilizar la serialización nativa de Java, cualquier atributo nuevo incorporado a
+ * {@link Vehiculo} o a sus subclases se persiste y recupera automáticamente en disco
+ * sin necesidad de alterar analizadores manuales de cadenas de texto (como split o delimitadores).
  * </p>
  * 
  * Cumple con el Eje Técnico N° 11: "Persistencia de Datos (Archivos / BD SQL)".
@@ -33,12 +48,14 @@ import java.util.List;
 public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
 
     /* =========================================================================
-     * >>> ZONA DE MODIFICACIÓN EN VIVO (LIVE CODING - COLOQUIO) <<<
-     * Si el docente te solicita: "Cambie el nombre o ruta del archivo de persistencia",
-     * sólo debes modificar esta constante String:
+     * Modificación:
+     * Si solicitan cambiar el nombre o la ruta física del archivo de persistencia,
+     * modificar esta constante o descomentar una ruta alternativa:
      * ========================================================================= */
     public static final String RUTA_ARCHIVO_DEFECTO = "data/stock_vehiculos.dat";
+    // public static final String RUTA_ARCHIVO_DEFECTO = "data/mi_nuevo_stock.dat"; // Descomentar en Modificación
 
+    /** Ruta del archivo binario donde se almacena el stock serializado. */
     private final String rutaArchivo;
 
     /**
@@ -50,8 +67,9 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
 
     /**
      * Constructor con ruta personalizada.
+     * Permite instanciar repositorios apuntando a diferentes archivos físicos (útil para pruebas unitarias).
      * 
-     * @param rutaArchivo Ruta del archivo de datos.
+     * @param rutaArchivo Ruta relativa o absoluta del archivo de persistencia.
      */
     public RepositorioVehiculosArchivo(String rutaArchivo) {
         this.rutaArchivo = rutaArchivo;
@@ -59,7 +77,10 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
     }
 
     /**
-     * Verifica si el archivo existe; si no existe, crea los datos iniciales de prueba.
+     * Verifica la existencia física del archivo de almacenamiento en disco.
+     * Si el archivo no existe, crea automáticamente los directorios requeridos
+     * y siembra un stock inicial con datos demostrativos para que el sistema
+     * sea inmediatamente operativo.
      */
     private void verificarOInicializarArchivo() {
         File archivo = new File(this.rutaArchivo);
@@ -74,7 +95,8 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
     }
 
     /**
-     * Inicializa el archivo con un stock demostrativo variado.
+     * Crea un conjunto de unidades de prueba iniciales (Autos, Camionetas y Motos)
+     * y las guarda en el archivo para contar con información de muestra.
      */
     private void sembrarDatosIniciales() {
         List<Vehiculo> semilla = new ArrayList<Vehiculo>();
@@ -97,6 +119,14 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
     // Siguiendo el código de ejemplo de java 7.pdf (página 19)
     // =========================================================================
 
+    /**
+     * Guarda un vehículo individual en el archivo.
+     * Carga la lista actual, reemplaza el vehículo si ya existía o lo agrega al final,
+     * y serializa nuevamente la lista completa.
+     * 
+     * @param vehiculo Unidad a persistir.
+     * @throws PersistenciaException Si ocurre un error de E/S.
+     */
     @Override
     public void guardar(Vehiculo vehiculo) throws PersistenciaException {
         if (vehiculo == null) {
@@ -112,6 +142,12 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
         guardarTodos(lista);
     }
 
+    /**
+     * Elimina un vehículo del archivo binario buscando por su patente.
+     * 
+     * @param patente Matrícula del vehículo a suprimir.
+     * @throws PersistenciaException Si ocurre un fallo al reescribir el archivo.
+     */
     @Override
     public void eliminar(String patente) throws PersistenciaException {
         if (patente == null) {
@@ -131,6 +167,17 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
         }
     }
 
+    /**
+     * Serializa y escribe la lista completa de vehículos en el archivo binario.
+     * <p>
+     * Emplea {@link FileOutputStream} y {@link ObjectOutputStream}.
+     * El cierre del flujo se realiza estrictamente en el bloque {@code finally}
+     * para asegurar la liberación de recursos incluso si se produce una excepción.
+     * </p>
+     * 
+     * @param lista Colección de vehículos a almacenar.
+     * @throws PersistenciaException Si ocurre un error de I/O al escribir el archivo.
+     */
     @Override
     public void guardarTodos(List<Vehiculo> lista) throws PersistenciaException {
         ObjectOutputStream out = null;
@@ -142,7 +189,7 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
         } catch (IOException e) {
             throw new PersistenciaException("Error al guardar en el archivo de persistencia: " + e.getMessage(), e);
         } finally {
-            // Cierre seguro del flujo en finally
+            // Cierre seguro del flujo en finally para evitar fugas de memoria y descriptores
             if (out != null) {
                 try {
                     out.close();
@@ -153,6 +200,17 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
         }
     }
 
+    /**
+     * Lee y reconstruye la lista completa de vehículos deserializándolos desde el archivo binario.
+     * <p>
+     * Utiliza {@link FileInputStream} y {@link ObjectInputStream}.
+     * El casting de {@code (List<Vehiculo>) in.readObject()} recupera la estructura en memoria.
+     * El flujo se cierra de forma determinística en el bloque {@code finally}.
+     * </p>
+     * 
+     * @return Lista de vehículos recuperados del archivo.
+     * @throws PersistenciaException Si el archivo no puede leerse o la clase no coincide.
+     */
     @SuppressWarnings("unchecked")
     @Override
     public List<Vehiculo> cargarTodos() throws PersistenciaException {
@@ -167,7 +225,8 @@ public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
         try {
             in = new ObjectInputStream(new FileInputStream(f));
             // Recupera la lista mediante readObject (java 7, página 19)
-            lista = (List<Vehiculo>) in.readObject();// en Java no podés asignar directamente un Object a una variable List<Vehiculo> sin hacer un casting explícito
+            // Se realiza un casting explícito seguro porque en Java readObject() retorna Object
+            lista = (List<Vehiculo>) in.readObject();
         } catch (IOException e) {
             throw new PersistenciaException("Error de lectura en archivo de persistencia: " + e.getMessage(), e);
         } catch (ClassNotFoundException e) {

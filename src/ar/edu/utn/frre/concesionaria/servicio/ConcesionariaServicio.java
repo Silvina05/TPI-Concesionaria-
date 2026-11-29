@@ -14,33 +14,50 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Capa de Negocio / Servicio: ConcesionariaServicio
+ * Capa de Lógica de Negocio y Servicio: ConcesionariaServicio
  * <p>
- * Centraliza toda la lógica comercial, reglas de validación y administración del stock.
- * Se encuentra completamente desacoplada de la interfaz de usuario (Consola/Diseño)
- * y de la infraestructura de persistencia mediante la inyección de la interfaz {@link IRepositorio}.
+ * Centraliza y coordina todas las reglas comerciales, validaciones de dominio,
+ * cálculos de inventario y administración del catálogo de vehículos.
  * </p>
- * <p>
- * Administra internamente dos colecciones complementarias:
- * 1. {@link List}: Un {@link ArrayList} para mantener la lista completa y permitir ordenamientos dinámicos.
- * 2. {@link Map}: Un {@link HashMap} indexado por la clave 'Patente' para búsquedas instantáneas O(1).
- * </p>
+ * 
+ * <h3>Principios Arquitectónicos y Estructuras de Datos:</h3>
+ * <ul>
+ *   <li><b>Separación de Responsabilidades (Diseño vs. Negocio):</b> No contiene ninguna
+ *       sentencia de entrada/salida por consola ({@code Scanner}, {@code System.out.println}),
+ *       garantizando total independencia respecto a la interfaz de usuario.</li>
+ *   <li><b>Inyección de Dependencias:</b> Recibe la interfaz genérica {@link IRepositorio}
+ *       en su constructor, desacoplándose del soporte físico de almacenamiento.</li>
+ *   <li><b>Arquitectura Dual de Colecciones Java (Eje 10):</b>
+ *       <ol>
+ *         <li><b>{@link java.util.ArrayList}:</b> Mantiene el orden de los elementos,
+ *             permite iteraciones ordenadas y habilita ordenamientos dinámicos mediante
+ *             {@link java.util.Collections#sort(List)} y {@link java.util.Collections#sort(List, Comparator)}.</li>
+ *         <li><b>{@link java.util.HashMap}:</b> Indexa cada vehículo por su clave única (Patente en mayúsculas),
+ *             permitiendo búsquedas y validaciones de existencia en tiempo constante <i>O(1)</i>.</li>
+ *       </ol>
+ *   </li>
+ * </ul>
  * 
  * Cumple con los Ejes Técnicos N° 2 ("Diseño vs. Negocio"), N° 6 ("Manejo de Excepciones")
  * y N° 10 ("Colecciones & Sobreescritura de Métodos").
  */
 public class ConcesionariaServicio {
 
+    /** Repositorio de persistencia inyectado. */
     private final IRepositorio<Vehiculo> repositorio;
+    
+    /** Colección secuencial para listados, filtros y ordenamientos. */
     private final List<Vehiculo> listaStock;
+    
+    /** Índice asociativo clave-valor (Patente -> Vehiculo) para búsquedas instantáneas O(1). */
     private final Map<String, Vehiculo> indiceStock;
 
     /**
-     * Constructor con inyección de dependencias del repositorio.
-     * Carga el stock inicial desde el medio de persistencia.
+     * Constructor principal con inyección de dependencias del repositorio.
+     * Carga el stock persistido inicialmente y sincroniza ambas colecciones en memoria.
      * 
      * @param repositorio Soporte de almacenamiento que implementa {@link IRepositorio}.
-     * @throws PersistenciaException Si ocurre un fallo crítico al leer los datos.
+     * @throws PersistenciaException Si ocurre una falla crítica al leer los datos iniciales.
      */
     public ConcesionariaServicio(IRepositorio<Vehiculo> repositorio) throws PersistenciaException {
         if (repositorio == null) {
@@ -55,7 +72,10 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Vuelve a leer el medio de almacenamiento y reconstruye tanto la Lista como el HashMap.
+     * Vuelve a consultar el medio de almacenamiento permanente y reconstruye
+     * sincronizadamente tanto la Lista como el HashMap en memoria.
+     * 
+     * @throws PersistenciaException Si se produce un error durante la lectura física.
      */
     public void recargarDesdeRepositorio() throws PersistenciaException {
         this.listaStock.clear();
@@ -73,11 +93,19 @@ public class ConcesionariaServicio {
     // =========================================================================
 
     /* =========================================================================
-     * >>> ZONA DE MODIFICACIÓN EN VIVO: VALIDACIONES PERSONALIZADAS <<<
-     * Si el docente te solicita: "Agregue una validación personalizada
-     * (por ejemplo: validar formato de patente nuevo/viejo, año mínimo 2000,
-     * o que el precio base no supere los 100 millones)", impleméntalo aquí:
+     * Modificación:
+     * Si solicitan agregar una nueva validación o lanzar una nueva excepción
+     * (por ejemplo: no admitir vehículos anteriores al año 2005, o precio máximo tope),
+     * solo descomentar las líneas correspondientes dentro del método validarDatosVehiculo:
      * ========================================================================= */
+
+    /**
+     * Valida de forma rigurosa la consistencia de los datos del vehículo antes de admitir
+     * su incorporación al inventario.
+     * 
+     * @param v Instancia de vehículo a auditar.
+     * @throws DatoInvalidoException Si cualquiera de los campos viola las restricciones comerciales.
+     */
     private void validarDatosVehiculo(Vehiculo v) throws DatoInvalidoException {
         if (v == null) {
             throw new DatoInvalidoException("El vehículo a registrar no puede ser nulo.");
@@ -106,13 +134,25 @@ public class ConcesionariaServicio {
         if (v.getCondicion() == CondicionVehiculo.USADO && (v.getKilometraje() == null || v.getKilometraje() <= 0)) {
             throw new DatoInvalidoException("Una unidad Usada debe tener un kilometraje mayor a 0.");
         }
+
+        // =====================================================================
+        // Modificación: Reglas adicionales de validación (descomentar si se solicitan)
+        // =====================================================================
+        // if (v.getAnio() < 2005) {
+        //     throw new DatoInvalidoException("La concesionaria no admite unidades anteriores al año 2005.");
+        // }
+        // if (v.getPrecioBase() > 150000000.0) {
+        //     throw new DatoInvalidoException("El precio base ($" + v.getPrecioBase() + ") excede el tope asegurado ($150.000.000).");
+        // }
     }
 
     /**
-     * Registra un nuevo vehículo en el sistema validando unicidad de patente y reglas de dominio.
+     * Registra un nuevo vehículo en el inventario garantizando unicidad de patente
+     * y coherencia de datos. Si supera las validaciones, se añade a ambas colecciones
+     * y se persiste en disco.
      * 
-     * @param vehiculo Vehículo a incorporar.
-     * @throws ConcesionariaException Si la patente ya existe o los datos son inválidos.
+     * @param vehiculo Unidad a registrar.
+     * @throws ConcesionariaException Si los datos son inválidos o la patente ya existe.
      */
     public void registrarVehiculo(Vehiculo vehiculo) throws ConcesionariaException {
         validarDatosVehiculo(vehiculo);
@@ -131,10 +171,10 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Busca un vehículo por su patente utilizando el índice hash O(1).
+     * Localiza un vehículo de forma inmediata a través del mapa indexado O(1) por patente.
      * 
-     * @param patente Patente alfanumérica a buscar.
-     * @return El vehículo encontrado.
+     * @param patente Matrícula a consultar.
+     * @return El vehículo localizado.
      * @throws VehiculoNoEncontradoException Si no existe ninguna unidad con esa patente.
      */
     public Vehiculo buscarPorPatente(String patente) throws VehiculoNoEncontradoException {
@@ -149,9 +189,9 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Elimina un vehículo del inventario tanto en memoria como en el almacenamiento físico.
+     * Da de baja un vehículo del stock tanto en las colecciones en memoria como en el almacenamiento físico.
      * 
-     * @param patente Patente del vehículo a dar de baja.
+     * @param patente Matrícula del vehículo a eliminar.
      * @throws ConcesionariaException Si el vehículo no existe o falla la persistencia.
      */
     public void eliminarVehiculo(String patente) throws ConcesionariaException {
@@ -162,14 +202,19 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Retorna una copia de la lista completa del stock.
+     * Retorna una copia superficial (defensive copy) de la lista completa de stock
+     * para preservar la encapsulación de la lista interna.
+     * 
+     * @return Nueva lista con los vehículos disponibles.
      */
     public List<Vehiculo> obtenerTodos() {
         return new ArrayList<Vehiculo>(this.listaStock);
     }
 
     /**
-     * Retorna la cantidad total de unidades en existencia.
+     * Retorna el número total de vehículos actualmente en inventario.
+     * 
+     * @return Cantidad de unidades en existencia.
      */
     public int getCantidadTotal() {
         return this.listaStock.size();
@@ -180,14 +225,51 @@ public class ConcesionariaServicio {
     // =========================================================================
 
     /* =========================================================================
-     * >>> ZONA DE MODIFICACIÓN EN VIVO: MODIFICAR O AGREGAR FILTRADOS <<<
-     * Si el docente te solicita: "Modifique o agregue un criterio de filtrado
-     * (por ejemplo: filtrar por Color, o filtrar autos con menos de X km,
-     * o autos nuevos con precio menor a Y)", puedes adaptarlo o crearlo aquí:
+     * Modificación:
+     * Si solicitan modificar o agregar un nuevo método de filtrado
+     * (por ejemplo: filtrar por Color, o filtrar por Rango de Años),
+     * solo descomentar los métodos indicados a continuación:
      * ========================================================================= */
+
+    // /**
+    //  * Filtra unidades coincidentes con un color específico de carrocería.
+    //  * 
+    //  * @param colorBuscado Color a localizar (no sensible a mayúsculas).
+    //  * @return Lista con los vehículos del color indicado.
+    //  */
+    // public List<Vehiculo> filtrarPorColor(String colorBuscado) {
+    //     List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
+    //     if (colorBuscado == null || colorBuscado.trim().isEmpty()) return filtrados;
+    //     for (Vehiculo v : this.listaStock) {
+    //         if (v.getColor().equalsIgnoreCase(colorBuscado.trim())) {
+    //             filtrados.add(v);
+    //         }
+    //     }
+    //     return filtrados;
+    // }
+
+    // /**
+    //  * Filtra unidades cuyo año de fabricación se encuentre dentro del rango especificado.
+    //  * 
+    //  * @param anioDesde Año inicial inclusivo.
+    //  * @param anioHasta Año final inclusivo.
+    //  * @return Lista con los vehículos comprendidos en el período.
+    //  */
+    // public List<Vehiculo> filtrarPorRangoAnio(int anioDesde, int anioHasta) {
+    //     List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
+    //     for (Vehiculo v : this.listaStock) {
+    //         if (v.getAnio() >= anioDesde && v.getAnio() <= anioHasta) {
+    //             filtrados.add(v);
+    //         }
+    //     }
+    //     return filtrados;
+    // }
 
     /**
      * Filtra el stock por tipo de vehículo (AUTO, CAMIONETA, MOTO).
+     * 
+     * @param tipo Categoría buscada.
+     * @return Lista con los vehículos coincidentes.
      */
     public List<Vehiculo> filtrarPorTipo(TipoVehiculo tipo) {
         List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
@@ -202,7 +284,10 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Filtra el stock por condición comercial (NUEVO o USADO).
+     * Filtra el catálogo por condición comercial de la unidad (NUEVO o USADO).
+     * 
+     * @param condicion Condición requerida.
+     * @return Lista de vehículos que cumplen con la condición.
      */
     public List<Vehiculo> filtrarPorCondicion(CondicionVehiculo condicion) {
         List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
@@ -217,7 +302,11 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Filtra vehículos cuyo precio final de venta se encuentre dentro de un rango cerrado.
+     * Filtra vehículos cuyo precio final de venta se sitúe dentro de un rango cerrado [min, max].
+     * 
+     * @param precioMinimo Límite inferior de precio final.
+     * @param precioMaximo Límite superior de precio final.
+     * @return Lista de unidades dentro del margen presupuestario.
      */
     public List<Vehiculo> filtrarPorRangoPrecio(double precioMinimo, double precioMaximo) {
         List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
@@ -231,7 +320,10 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Filtra vehículos por coincidencia de texto en la Marca (no sensitivo a mayúsculas).
+     * Filtra vehículos por coincidencia parcial en el texto de la Marca (búsqueda no sensible a mayúsculas).
+     * 
+     * @param textoMarca Cadena o fragmento del fabricante a buscar.
+     * @return Lista con los vehículos cuya marca contiene el texto indicado.
      */
     public List<Vehiculo> filtrarPorMarca(String textoMarca) {
         List<Vehiculo> filtrados = new ArrayList<Vehiculo>();
@@ -251,14 +343,15 @@ public class ConcesionariaServicio {
     // =========================================================================
 
     /**
-     * Ordena la lista de vehículos según su orden natural implementado en Comparable (Precio Base).
+     * Ordena la lista de vehículos según su orden natural implementado
+     * a través de {@link Comparable} (de menor a mayor por Precio Base de lista).
      */
     public void ordenarPorPrecioNatural() {
         Collections.sort(this.listaStock);
     }
 
     /**
-     * Ordena la lista de vehículos aplicando un Comparator específico.
+     * Ordena dinámicamente la lista de vehículos aplicando un comparador específico.
      * 
      * @param comparador Instancia que implementa {@link Comparator}.
      */
@@ -273,11 +366,15 @@ public class ConcesionariaServicio {
     // =========================================================================
 
     /**
-     * Aplica un descuento promocional a un vehículo específico identificado por su patente.
+     * Aplica un descuento porcentual a un vehículo individual y persiste la actualización en disco.
+     * 
+     * @param patente Matrícula del vehículo a bonificar.
+     * @param porcentaje Deducción comercial a aplicar (entre 1% y 50%).
+     * @throws ConcesionariaException Si el porcentaje es inválido o no existe la unidad.
      */
     public void aplicarDescuentoAVehiculo(String patente, double porcentaje) throws ConcesionariaException {
         if (porcentaje <= 0 || porcentaje > 50) {
-            throw new DatoInvalidoException("El porcentaje de descuento debe estar entre 1% y 50%.");
+            throw new DatoInvalidoException("El porcentaje de descuento debe situarse entre 1% y 50%.");
         }
         Vehiculo v = buscarPorPatente(patente);
         v.aplicarDescuento(porcentaje);
@@ -285,7 +382,9 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Calcula la suma total en pesos del valor de venta de todo el stock disponible en la concesionaria.
+     * Calcula la suma total acumulada en pesos del valor de venta final de todas las unidades disponibles.
+     * 
+     * @return Importe económico total del stock comercializable.
      */
     public double calcularValorTotalStock() {
         double total = 0.0;
@@ -296,7 +395,9 @@ public class ConcesionariaServicio {
     }
 
     /**
-     * Guarda el estado actual completo de la lista en el soporte persistente.
+     * Escribe y sincroniza de forma explícita el estado actual de la lista en el almacenamiento permanente.
+     * 
+     * @throws PersistenciaException Si ocurre una falla de E/S al escribir en el disco.
      */
     public void guardarCambiosEnDisco() throws PersistenciaException {
         this.repositorio.guardarTodos(this.listaStock);

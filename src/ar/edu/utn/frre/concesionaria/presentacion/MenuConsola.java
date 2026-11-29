@@ -11,22 +11,40 @@ import java.util.Scanner;
 /**
  * Capa de Presentación: Menú Interactivo por Consola
  * <p>
- * Gestiona toda la interacción con el usuario mediante la entrada estándar (System.in)
- * y salida por consola (System.out).
- * Aplica rigurosamente:
- * - Separación de responsabilidades: delega toda la lógica en {@link ConcesionariaServicio}.
- * - Robustez ante entradas inválidas: sanitización y captura de {@link NumberFormatException}.
- * - Uso intensivo de clases Wrapper ({@link Integer}, {@link Double}) para parseo seguro.
+ * Gestiona de manera centralizada toda la interacción con el usuario mediante
+ * la entrada estándar ({@link System#in}) y la salida formateada por consola ({@link System#out}).
  * </p>
  * 
- * Cumple con los Ejes Técnicos N° 2 ("Diseño vs. Negocio"), N° 8 ("Interfaz de Consola y Data-Entry")
- * y N° 9 ("Wrappers y Conversiones").
+ * <h3>Principios de Diseño y Ejes Técnicos Aplicados:</h3>
+ * <ul>
+ *   <li><b>Separación de Responsabilidades (Eje 2 - Diseño vs. Negocio):</b> Esta clase es puramente
+ *       de interfaz y vista; delega toda la lógica comercial, validaciones y persistencia en
+ *       {@link ConcesionariaServicio}, sin mezclar lógica de negocio con la entrada de datos.</li>
+ *   <li><b>Control de Errores y Robustez (Eje 6):</b> Captura de forma diferenciada
+ *       las excepciones de negocio comprobadas ({@link ConcesionariaException}) para presentar
+ *       mensajes de error amigables sin terminar abruptamente la ejecución del programa.</li>
+ *   <li><b>Estructuras de Control e Interacción Continua (Eje 8):</b> Implementa un bucle
+ *       interactivo {@code do-while} con estructura de bifurcación {@code switch-case} y menú navegable.</li>
+ *   <li><b>Clases Envolventes / Wrappers y Parseo Seguro (Eje 9):</b> Sanitiza los datos ingresados
+ *       utilizando {@link Integer#parseInt(String)} y {@link Double#parseDouble(String)} dentro de
+ *       bloques {@code try-catch} capturando {@link NumberFormatException} para resistir entradas no válidas.</li>
+ * </ul>
+ * 
+ * Cumple con los Ejes Técnicos N° 2, 8 y 9 del programa de la cátedra.
  */
 public class MenuConsola {
 
+    /** Instancia del servicio de negocio inyectado. */
     private final ConcesionariaServicio servicio;
+    
+    /** Escáner para la lectura de la entrada estándar. */
     private final Scanner scanner;
 
+    /**
+     * Constructor con inyección del servicio de negocio.
+     * 
+     * @param servicio Capa de negocio {@link ConcesionariaServicio}.
+     */
     public MenuConsola(ConcesionariaServicio servicio) {
         this.servicio = servicio;
         this.scanner = new Scanner(System.in);
@@ -34,6 +52,7 @@ public class MenuConsola {
 
     /**
      * Ciclo principal de ejecución del menú interactivo.
+     * Permanece en ejecución continua hasta que el usuario selecciona voluntariamente la opción 0.
      */
     public void iniciar() {
         int opcion = -1;
@@ -93,8 +112,10 @@ public class MenuConsola {
                         break;
                 }
             } catch (ConcesionariaException e) {
+                // Captura controlada de fallos de dominio para no voltear la aplicación
                 System.err.println("\n[ERROR DE NEGOCIO] " + e.getMessage());
             } catch (Exception e) {
+                // Captura preventiva de contingencias inesperadas
                 System.err.println("\n[ERROR INESPERADO] Ocurrió un problema: " + e.getMessage());
             }
 
@@ -109,6 +130,9 @@ public class MenuConsola {
     // SUBMENÚS Y OPERACIONES DE PANTALLA
     // =========================================================================
 
+    /**
+     * Despliega la cabecera institucional y el contador actualizado de unidades en existencia.
+     */
     private void mostrarCabeceraPrincipal() {
         System.out.println("\n=======================================================================");
         System.out.println("   UTN FRRe - TUP | SISTEMA DE GESTIÓN DE CONCESIONARIA MULTIMARCAS    ");
@@ -116,11 +140,19 @@ public class MenuConsola {
         System.out.println("=======================================================================");
     }
 
+    /**
+     * Muestra la totalidad de los vehículos registrados en el catálogo.
+     */
     private void menuListarTodos() {
         List<Vehiculo> stock = servicio.obtenerTodos();
         mostrarTablaVehiculos(stock, "CATÁLOGO COMPLETO DE VEHÍCULOS");
     }
 
+    /**
+     * Solicita una patente y despliega la ficha técnica detallada del vehículo hallado.
+     * 
+     * @throws ConcesionariaException Si el vehículo no existe o la entrada es inválida.
+     */
     private void menuBuscarPorPatente() throws ConcesionariaException {
         System.out.println("--- BÚSQUEDA DE VEHÍCULO POR PATENTE ---");
         String patente = leerCadenaNoVacia("Ingrese la patente / dominio a consultar: ");
@@ -129,6 +161,12 @@ public class MenuConsola {
         System.out.println(v.mostrarFichaTecnica());
     }
 
+    /**
+     * Asiste en el proceso guiado de alta de un nuevo vehículo capturando datos seguros
+     * e instanciando la subclase concreta correspondiente (Auto, Camioneta o Moto).
+     * 
+     * @throws ConcesionariaException Si se violan reglas de validación o la patente ya existe.
+     */
     private void menuRegistrarVehiculo() throws ConcesionariaException {
         System.out.println("--- REGISTRO DE NUEVO VEHÍCULO ---");
         System.out.println("Seleccione la categoría del rodado:");
@@ -202,12 +240,16 @@ public class MenuConsola {
         System.out.println(nuevoVehiculo.mostrarFichaTecnica());
     }
 
+    /**
+     * Submenú de filtrado de inventario por diversos criterios comerciales.
+     */
     private void menuFiltrar() {
         System.out.println("--- FILTRADO DEL STOCK ---");
         System.out.println("1. Filtrar por Tipo de Vehículo (Auto / Camioneta / Moto)");
         System.out.println("2. Filtrar por Condición (Nuevos 0 Km / Usados)");
         System.out.println("3. Filtrar por Rango de Precio Final de Venta");
         System.out.println("4. Filtrar por coincidencia en Marca");
+        // System.out.println("5. Filtrar por Color"); // Descomentar en Modificación
         int opc = leerEnteroSeguro("Seleccione filtro (1-4): ", 1, 4);
 
         switch (opc) {
@@ -240,9 +282,21 @@ public class MenuConsola {
                 mostrarTablaVehiculos(resultado, "VEHÍCULOS CON MARCA QUE CONTIENE: '" + marca + "'");
                 break;
             }
+            /* =================================================================
+             * Modificación: Opción para nuevo filtro (ej: por color)
+             * ================================================================= */
+            // case 5: {
+            //     String color = leerCadenaNoVacia("Ingrese color a filtrar: ");
+            //     List<Vehiculo> resultado = servicio.filtrarPorColor(color);
+            //     mostrarTablaVehiculos(resultado, "VEHÍCULOS DE COLOR: " + color);
+            //     break;
+            // }
         }
     }
 
+    /**
+     * Submenú de ordenamiento dinámico del catálogo mediante {@link Comparable} y {@link java.util.Comparator}.
+     */
     private void menuOrdenar() {
         System.out.println("--- ORDENAMIENTO DE STOCK (COLECCIONES) ---");
         System.out.println("1. Orden Natural por Precio Base Ascendente (Usa Comparable<Vehiculo>)");
@@ -273,6 +327,11 @@ public class MenuConsola {
         mostrarTablaVehiculos(servicio.obtenerTodos(), "STOCK TRAS APLICAR ORDENAMIENTO");
     }
 
+    /**
+     * Aplica una bonificación comercial a un vehículo invocando el método de la interfaz {@link Vendible}.
+     * 
+     * @throws ConcesionariaException Si el vehículo no existe o el porcentaje es inválido.
+     */
     private void menuAplicarDescuento() throws ConcesionariaException {
         System.out.println("--- APLICACIÓN DE DESCUENTO COMERCIAL (INTERFAZ VENDIBLE) ---");
         String patente = leerCadenaNoVacia("Ingrese la patente del vehículo a bonificar: ");
@@ -290,6 +349,9 @@ public class MenuConsola {
                            " | Nuevo precio de venta final: $" + v.calcularPrecioFinal());
     }
 
+    /**
+     * Totaliza y calcula métricas del inventario (cantidades por categoría y valor comercial acumulado).
+     */
     private void menuEstadisticas() {
         List<Vehiculo> todos = servicio.obtenerTodos();
         int cantAutos = 0;
@@ -324,6 +386,11 @@ public class MenuConsola {
         System.out.println("=======================================================================");
     }
 
+    /**
+     * Solicita confirmación y ejecuta la eliminación física de un vehículo por patente.
+     * 
+     * @throws ConcesionariaException Si ocurre un error al localizar o eliminar la unidad.
+     */
     private void menuEliminarVehiculo() throws ConcesionariaException {
         System.out.println("--- BAJA DE VEHÍCULO ---");
         String patente = leerCadenaNoVacia("Ingrese la patente del vehículo a eliminar: ");
@@ -341,16 +408,27 @@ public class MenuConsola {
         }
     }
 
+    /**
+     * Fuerza la sincronización y escritura de todos los datos en el archivo de almacenamiento.
+     * 
+     * @throws ConcesionariaException Si falla la serialización en disco.
+     */
     private void menuGuardarPersistencia() throws ConcesionariaException {
         System.out.println("--- GUARDADO DE DATOS (PERSISTENCIA I/O) ---");
         servicio.guardarCambiosEnDisco();
-        System.out.println("✓ ¡Todos los datos se han guardado con éxito en el archivo de texto!");
+        System.out.println("✓ ¡Todos los datos se han guardado con éxito en el archivo de persistencia!");
     }
 
     // =========================================================================
     // UTILIDADES DE PRESENTACIÓN Y DATA-ENTRY SEGURO (EJES 8 Y 9)
     // =========================================================================
 
+    /**
+     * Imprime en pantalla una lista de vehículos con cabecera y conteo.
+     * 
+     * @param lista Colección a listar.
+     * @param titulo Encabezado descriptivo de la sección.
+     */
     private void mostrarTablaVehiculos(List<Vehiculo> lista, String titulo) {
         System.out.println("\n--------------------------------------------------------------------------------------------------------------------------------");
         System.out.println(" " + titulo + " (Total: " + lista.size() + " unidades)");
@@ -368,7 +446,13 @@ public class MenuConsola {
 
     /**
      * Lectura segura de un entero utilizando Integer.parseInt (Eje 9 - java 4).
-     * Atrapa NumberFormatException si el usuario ingresa letras o símbolos.
+     * Atrapa {@link NumberFormatException} si el usuario ingresa texto no numérico o símbolos,
+     * impidiendo caídas intempestivas del programa y solicitando nuevamente el dato.
+     * 
+     * @param prompt Mensaje de indicación para el usuario.
+     * @param min Límite inferior admisible inclusivo.
+     * @param max Límite superior admisible inclusivo.
+     * @return Valor entero sanitizado y validado dentro del rango.
      */
     private int leerEnteroSeguro(String prompt, int min, int max) {
         while (true) {
@@ -387,7 +471,12 @@ public class MenuConsola {
     }
 
     /**
-     * Lectura segura de un double utilizando Double.parseDouble (Eje 9 - java 4).
+     * Lectura segura de un número de punto flotante utilizando Double.parseDouble (Eje 9 - java 4).
+     * Maneja de forma preventiva {@link NumberFormatException} ante entradas alfabéticas erróneas.
+     * 
+     * @param prompt Mensaje de indicación.
+     * @param min Valor mínimo admisible.
+     * @return Valor numérico double sanitizado y validado.
      */
     private double leerDoubleSeguro(String prompt, double min) {
         while (true) {
@@ -405,6 +494,12 @@ public class MenuConsola {
         }
     }
 
+    /**
+     * Lectura segura de cadenas de texto garantizando que no queden vacías ni compuestas solo por espacios.
+     * 
+     * @param prompt Mensaje de solicitud.
+     * @return Cadena no vacía con espacios periféricos eliminados.
+     */
     private String leerCadenaNoVacia(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -416,6 +511,9 @@ public class MenuConsola {
         }
     }
 
+    /**
+     * Genera una pausa interactiva hasta que el usuario pulsa ENTER.
+     */
     private void pausar() {
         System.out.print("\nPresione [ENTER] para regresar al menú principal...");
         scanner.nextLine();

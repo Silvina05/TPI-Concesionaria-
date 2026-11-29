@@ -525,7 +525,7 @@
                 <h2>Explorador Interactivo del Código Fuente</h2>
                 <span class="pill-status pill-100">20 Archivos Java Puros</span>
             </div>
-            <p>Selecciona un archivo del panel izquierdo para explorar su implementación, comentarios JavaDoc y zonas designadas de modificación en vivo:</p>
+            <p>Selecciona un archivo del panel izquierdo para explorar su implementación, comentarios JavaDoc y secciones de modificación:</p>
 
             <div class="code-explorer">
                 <div class="file-list">
@@ -637,7 +637,7 @@
                     <p><strong>Ejemplo de consigna:</strong> <em>"Agregue el atributo 'tieneAireAcondicionado' a los autos o 'capacidadTanque' a las motos."</em></p>
                     <p><strong>Pasos a seguir:</strong></p>
                     <ol style="margin-left: 1.2rem; font-size: 0.88rem; margin-bottom: 0.8rem;">
-                        <li>Abrir <code>Auto.java</code> y buscar la sección <code>>>> ZONA DE MODIFICACIÓN EN VIVO <<<</code>.</li>
+                        <li>Abrir <code>Auto.java</code> y buscar la sección <code>Modificación:</code>.</li>
                         <li>Declarar el atributo: <code>private Boolean tieneAireAcondicionado;</code></li>
                         <li>Añadirlo al constructor y asignar <code>this.tieneAireAcondicionado = ...;</code></li>
                         <li>Generar <code>getTieneAireAcondicionado()</code> y <code>setTieneAireAcondicionado()</code>.</li>
@@ -930,7 +930,7 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     private TipoVehiculo tipo;
 
     /* =========================================================================
-     * >>> ZONA DE MODIFICACIÓN EN VIVO (LIVE CODING - COLOQUIO) <<<
+     * Modificación:
      * Si el docente solicita agregar un atributo general al vehículo:
      * // private String numeroChasis;
      * ========================================================================= */
@@ -1032,7 +1032,7 @@ public class Auto extends Vehiculo {
     private Integer cantidadPuertas;
     private TipoCarroceria tipoCarroceria;
 
-    /* >>> ZONA DE MODIFICACIÓN EN VIVO (LIVE CODING) <<<
+    /* Modificación:
      * private Boolean tieneAireAcondicionado;
      */
 
@@ -1404,7 +1404,7 @@ import java.util.List;
  */
 public class RepositorioVehiculosArchivo implements IRepositorio<Vehiculo> {
 
-    /* >>> ZONA DE MODIFICACIÓN EN VIVO (LIVE CODING - COLOQUIO) <<< */
+    /* Modificación */
     public static final String RUTA_ARCHIVO_DEFECTO = "data/stock_vehiculos.dat";
 
     private final String rutaArchivo;

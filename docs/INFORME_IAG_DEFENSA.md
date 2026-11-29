@@ -32,7 +32,7 @@ La herramienta fue empleada en:
 - **Implementación de persistencia con Serialización (java.io):** Asistencia en la construcción de los flujos `ObjectOutputStream` y `ObjectInputStream` con bloques `try-catch-finally` y cierre seguro de recursos.
 - **Estructuración de Colecciones y Genéricos:** Diseño de la interfaz genérica `IRepositorio<T>` y combinación de `ArrayList<Vehiculo>` con `HashMap<String, Vehiculo>` para búsquedas en tiempo constante $O(1)$ por patente.
 - **Manejo de Excepciones del Dominio:** Creación de la jerarquía de excepciones comprobadas (`ConcesionariaException` y derivadas).
-- **Documentación técnica y Live Coding:** Etiquetado de zonas críticas para modificación en vivo durante el coloquio individual.
+- **Documentación técnica y Live Coding:** Etiquetado de secciones de modificación para el coloquio individual.
 
 ---
 
@@ -78,7 +78,7 @@ Ante la exigencia ineludible de la cátedra de **demostrar capacidad de modifica
 
 ### Escenario 1: "Incorpore un nuevo atributo al modelo" (ej: `numeroChasis` o `tieneAireAcondicionado`)
 1. Abrir `Vehiculo.java` (si es general) o `Auto.java` (si es específico del auto).
-2. Localizar la sección comentada `>>> ZONA DE MODIFICACIÓN EN VIVO <<<`.
+2. Localizar la sección comentada `Modificación:`.
 3. Declarar el campo privado: `private String numeroChasis;`
 4. Añadirlo al constructor con parámetros y asignar: `this.numeroChasis = numeroChasis;`
 5. Generar su Getter y Setter público (`getNumeroChasis()`, `setNumeroChasis()`).
