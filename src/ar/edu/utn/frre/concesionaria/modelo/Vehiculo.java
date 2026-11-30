@@ -2,55 +2,45 @@ package ar.edu.utn.frre.concesionaria.modelo;
 
 import java.io.Serializable;
 
-/**
- * Clase Abstracta Base: Vehiculo
- * <p>
- * Representa la abstracción de máximo nivel de cualquier unidad comercializada
- * por la concesionaria. Como clase abstracta, no puede ser instanciada directamente;
- * en su lugar, define el molde conceptual, atributos comunes y el contrato
- * de métodos que deben cumplir todas las subclases concretas (Auto, Camioneta, Moto).
- * </p>
- * 
- * <h3>Principios de Programación Orientada a Objetos aplicados:</h3>
- * <ul>
- *   <li><b>Abstracción:</b> Modela únicamente las características y comportamientos
- *       relevantes para el dominio del negocio (marca, modelo, año, precio, etc.).</li>
- *   <li><b>Encapsulamiento (JavaBean / POJO):</b> Todos los atributos de estado son
- *       estrictamente {@code private}, garantizando que su acceso y mutación se realicen
- *       controladamente a través de métodos <i>getters</i> y <i>setters</i> públicos.</li>
- *   <li><b>Herencia y Polimorfismo:</b> Declara métodos abstractos ({@link #mostrarFichaTecnica()}
- *       y {@link #calcularImpuestoCategoria()}) cuya implementación es obligatoria
- *       y específica para cada subclase.</li>
- *   <li><b>Interfaces de Comportamiento:</b> Implementa {@link Vendible} para cálculos comerciales
- *       y {@link Comparable} para habilitar el ordenamiento natural en colecciones Java.</li>
- *   <li><b>Persistencia:</b> Implementa {@link Serializable} para permitir que el grafo
- *       completo del objeto sea serializado en disco mediante flujos de bytes.</li>
- * </ul>
- * 
- * <h3>Distinción Conceptual de la Cátedra: ¿Es un POJO o un JavaBean?</h3>
- * <p>
- * Esta clase califica formalmente como <b>AMBAS</b> cosas, cumpliendo con la regla fundamental:
- * <i>"Todo JavaBean es un POJO, pero no todo POJO es un JavaBean"</i>.
- * </p>
- * <ul>
- *   <li><b>¿Por qué es un POJO (Plain Old Java Object)?</b> Porque es un objeto Java plano,
- *       simple y autónomo, libre de acoplamientos a frameworks pesados o librerías externas
- *       (sin dependencias de Spring, Jakarta EE, EJB, etc.), utilizando exclusivamente Java SE estándar.</li>
- *   <li><b>¿Por qué es un JavaBean?</b> Porque cumple estrictamente los 4 requisitos mandatorios del estándar:
- *       <ol>
- *         <li><b>Implementa {@link java.io.Serializable}:</b> Habilita la persistencia y reconstrucción
- *             del objeto mediante flujos de bytes (Object Streams).</li>
- *         <li><b>Constructor público sin argumentos:</b> Posee {@code public Vehiculo()} para que
- *             los mecanismos de serialización y reflexión puedan instanciarlo dinámicamente.</li>
- *         <li><b>Atributos estrictamente privados:</b> Todos los campos de estado son {@code private}.</li>
- *         <li><b>Getters y Setters públicos con nomenclatura canónica:</b> Permiten el acceso y mutación
- *             controlada siguiendo la convención {@code getPropiedad()} y {@code setPropiedad()}.</li>
- *       </ol>
- *   </li>
- * </ul>
- * 
- * Cumple con los Ejes Técnicos N° 1, 3, 4, 5, 10 y 11 del programa de la cátedra.
- */
+/*Clase base (abstracta) de todos los vehículos. No se puede hacer new Vehiculo().
+ Guarda los datos comunes: patente, marca, modelo, año, color, precio, condición y km.
+Sus hijas son Auto, Camioneta y Moto: cada una agrega lo suyo.
+ Implementa 3 interfaces:
+   - Vendible: para calcular el precio final y aplicar descuentos
+   - Comparable: para poder ordenar los vehículos (por precio base)
+   - Serializable: para poder guardarlos en el archivo
+Es POJO (Java simple, sin librerías externas) y también JavaBean
+(Serializable + constructor vacío + atributos privados + getters y setters).
+
+
+ Principios de Programación Orientada a Objetos aplicados:
+ Abstracción:Modela únicamente las características y comportamientos
+        relevantes para el dominio del negocio (marca, modelo, año, precio, etc.).
+Encapsulamiento (JavaBean / POJO):Todos los atributos de estado son
+        estrictamente {@code private}, garantizando que su acceso y mutación se realicen
+        controladamente a través de métodos getters y setters públicos.
+Herencia y Polimorfismo: Declara métodos abstractos ({@link #mostrarFichaTecnica()}
+        y {@link #calcularImpuestoCategoria()}) cuya implementación es obligatoria
+        y específica para cada subclase.
+Interfaces de Comportamiento:</b> Implementa {@link Vendible} para cálculos comerciales
+        y {@link Comparable} para habilitar el ordenamiento natural en colecciones Java.
+Persistencia:Implementa {@link Serializable} para permitir que el grafo
+        completo del objeto sea serializado en disco mediante flujos de bytes.
+
+ ¿Es un POJO o un JavaBean?</h3> Esta clase califica formalmente como AMBAS cosas, cumpliendo con la regla fundamental:
+ "Todo JavaBean es un POJO, pero no todo POJO es un JavaBean"
+¿Por qué es un POJO (Plain Old Java Object)? Porque es un objeto Java plano,
+       simple y autónomo, libre de acoplamientos a frameworks pesados o librerías externas
+        (sin dependencias de Spring, Jakarta EE, EJB, etc.), utilizando exclusivamente Java SE estándar.
+¿Por qué es un JavaBean?Porque cumple estrictamente los 4 requisitos mandatorios del estándar:
+ Implementa {@link java.io.Serializable}:Habilita la persistencia y reconstrucción
+              del objeto mediante flujos de bytes (Object Streams).
+Constructor público sin argumentos:Posee {@code public Vehiculo()} para que
+          los mecanismos de serialización y reflexión puedan instanciarlo dinámicamente.
+Atributos estrictamente privados:Todos los campos de estado son {@code private}.
+Getters y Setters públicos con nomenclatura canónica:Permiten el acceso y mutación
+              controlada siguiendo la convención {@code getPropiedad()} y {@code setPropiedad()}.
+ Cumple con los Ejes Técnicos N° 1, 3, 4, 5, 10 y 11 del programa de la cátedra.  */
 public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serializable {
 
     /** Identificador de versión para el control de serialización de la clase. */
@@ -88,18 +78,16 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     private TipoVehiculo tipo;
 
     /* =========================================================================
-     * Modificación:
-     * Si solicitan agregar un nuevo atributo general al vehículo (por ejemplo:
-     * numeroChasis, tipoCombustible, o cantidadDuenios), solo descomentar las líneas
-     * correspondientes indicadas abajo y en los métodos getter/setter.
-     * ========================================================================= */
+     * Modificación/ ejemplo: agregar un nuevo atributo general al vehículo (por ejemplo:
+      numeroChasis, tipoCombustible, o cantidadDuenios), solo descomentar las líneas
+      correspondientes indicadas abajo y en los métodos getter/setter.
+     ========================================================================= */
     // private String numeroChasis; // Descomentar si piden nuevo atributo general
 
-    /**
-     * Constructor por defecto sin argumentos.
-     * Requisito mandatorio del estándar JavaBean para serialización y frameworks de mapeo.
-     * Inicializa los atributos con valores predeterminados seguros para evitar referencias nulas.
-     */
+    
+    /* Constructor por defecto sin argumentos.
+     Requisito mandatorio del estándar JavaBean para serialización y frameworks de mapeo.
+     Inicializa los atributos con valores predeterminados seguros para evitar referencias nulas. */
     public Vehiculo() {
         this.patente = "";
         this.marca = "";
@@ -112,21 +100,9 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
         // this.numeroChasis = "CH-000000"; // Descomentar en Modificación
     }
 
-    /**
-     * Constructor parametrizado principal con los datos base de cualquier vehículo.
-     * Aplica sanitización de datos (eliminación de espacios en blanco superfluos y
-     * normalización de la patente a mayúsculas).
-     * 
-     * @param patente Identificador alfanumérico unívoco del vehículo.
-     * @param marca Fabricante o marca automotriz.
-     * @param modelo Denominación del modelo.
-     * @param anio Año de fabricación.
-     * @param color Color de la carrocería.
-     * @param precioBase Valor comercial de lista base.
-     * @param condicion Condición de la unidad (NUEVO o USADO).
-     * @param kilometraje Kilómetros acumulados (0 si es unidad nueva).
-     * @param tipo Tipo de vehículo (AUTO, CAMIONETA o MOTO).
-     */
+    
+  // Constructor con todos los datos.
+ // Limpia los textos (trim), pone la patente en mayúsculas y, si es nuevo, deja el km en 0.
     public Vehiculo(String patente, String marca, String modelo, Integer anio,
                     String color, Double precioBase, CondicionVehiculo condicion,
                     Integer kilometraje, TipoVehiculo tipo
@@ -144,47 +120,24 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     }
 
     // =========================================================================
-    // MÉTODOS ABSTRACTOS POLIMÓRFICOS (EJE 4)
+    // MÉTODOS ABSTRACTOS POLIMÓRFICOS (los completa cada clase hija) (EJE 4)
     // =========================================================================
 
-    /**
-     * Genera una descripción detallada multilínea con las características
-     * técnicas específicas de cada subtipo de vehículo.
-     * <p>
-     * Al ser un método abstracto, delega su implementación obligatoria en las
-     * clases hijas (Auto, Camioneta, Moto), permitiendo invocarlo de forma polimórfica
-     * sobre cualquier referencia de tipo {@link Vehiculo}.
-     * </p>
-     * 
-     * @return Cadena formateada para ser impresa en consola.
-     */
+   // Método abstracto: devuelve la ficha técnica en texto.
+    // Cada clase hija lo escribe a su manera (polimorfismo).
     public abstract String mostrarFichaTecnica();
 
-    /**
-     * Calcula el impuesto, arancel de transferencia o costo de flete según
-     * la categoría específica del vehículo.
-     * <p>
-     * Cada subclase define su alícuota o regla de cálculo propia (Polimorfismo).
-     * </p>
-     * 
-     * @return Monto adicional en pesos que debe sumarse al precio de venta.
-     */
+    
+    // Método abstracto: devuelve el impuesto del vehículo.
+    // Cada clase hija usa su propio porcentaje (polimorfismo).
     public abstract double calcularImpuestoCategoria();
 
     // =========================================================================
     // IMPLEMENTACIÓN DE LA INTERFAZ VENDIBLE (EJE 5)
     // =========================================================================
-
-    /**
-     * Calcula el precio final de venta al público en base a la fórmula de negocio:
-     * <pre>
-     * Precio Final = (Precio Base - Depreciación por uso) + Impuesto de Categoría
-     * </pre>
-     * Si la unidad es USADA, se aplica una depreciación proporcional al kilometraje
-     * (con un tope máximo del 30% del valor base).
-     * 
-     * @return Monto final en pesos liquidado para la venta.
-     */
+    
+      // Precio final = precio base (menos desgaste si es usado) + impuesto de la categoría.
+      // El desgaste es 2% cada 10.000 km, con un máximo del 30%.
     @Override
     public double calcularPrecioFinal() {
         double subtotal = this.precioBase;
@@ -200,11 +153,8 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
         return subtotal + arancel;
     }
 
-    /**
-     * Aplica una deducción porcentual comercial directa sobre el precio base de la unidad.
-     * 
-     * @param porcentaje Valor numérico porcentual entre 1 y 100 a descontar.
-     */
+    
+     // Baja el precio base según el porcentaje (solo si está entre 1 y 100).
     @Override
     public void aplicarDescuento(double porcentaje) {
         if (porcentaje > 0 && porcentaje <= 100) {
@@ -213,12 +163,8 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
         }
     }
 
-    /**
-     * Retorna el precio base de lista del vehículo.
-     * Si la referencia fuere nula, devuelve 0.0 para proteger el cálculo.
-     * 
-     * @return Valor del precio base.
-     */
+    
+   // Devuelve el precio base (si es null devuelve 0 para evitar errores).
     @Override
     public double getPrecioBase() {
         return (this.precioBase != null) ? this.precioBase : 0.0;
@@ -228,21 +174,8 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     // ORDENAMIENTO NATURAL CON COMPARABLE (EJE 10)
     // =========================================================================
 
-    /**
-     * Define el criterio de ordenamiento natural por defecto para objetos Vehiculo:
-     * compara ascendentemente (de menor a mayor) por el atributo {@code precioBase}.
-     * <p>
-     * Sigue la convención del contrato {@link Comparable#compareTo(Object)} de Java:
-     * <ul>
-     *   <li>Retorna un valor negativo si {@code this} es menor que {@code otro}.</li>
-     *   <li>Retorna cero si ambos tienen idéntico precio base.</li>
-     *   <li>Retorna un valor positivo si {@code this} es mayor que {@code otro}.</li>
-     * </ul>
-     * </p>
-     * 
-     * @param otro Instancia de Vehiculo contra la cual comparar.
-     * @return Entero con el resultado de la comparación (-1, 0, 1).
-     */
+    // Define cómo se ordenan los vehículos por defecto: de menor a mayor precio base.
+    // Devuelve negativo si es menor, positivo si es mayor y 0 si son iguales
     @Override
     public int compareTo(Vehiculo otro) {
         if (otro == null) {
@@ -262,13 +195,8 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     // CONTRATO EQUALS Y HASHCODE (EJE 10 - java 5, páginas 6 y 13)
     // =========================================================================
 
-    /**
-     * Evalúa la igualdad lógica de dos vehículos en base a su identidad de negocio:
-     * dos vehículos son equivalentes si y sólo si comparten la misma patente (ignorando mayúsculas).
-     * 
-     * @param obj Objeto a comparar contra la instancia actual.
-     * @return {@code true} si representan el mismo vehículo por patente, {@code false} en caso contrario.
-     */
+    
+    // Dos vehículos son iguales si tienen la misma patente (sin importar mayúsculas o minúsculas).
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -283,25 +211,14 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
         return false;
     }
 
-    /**
-     * Genera el código hash coherente con el método {@link #equals(Object)}.
-     * Al basar la igualdad únicamente en la patente, el hash code se calcula
-     * exclusivamente a partir del String de la patente en mayúsculas, garantizando
-     * que vehículos iguales compartan exactamente el mismo bucket en un {@link java.util.HashMap}.
-     * 
-     * @return Código hash entero de la patente.
-     */
+    // Se calcula con la patente, para que sea coherente con equals.
     @Override
     public int hashCode() {
         return (patente != null) ? patente.toUpperCase().hashCode() : 0;
     }
 
-    /**
-     * Representación textual compacta en una sola línea del estado del vehículo.
-     * Utilizada principalmente para listados resumidos en consola.
-     * 
-     * @return Cadena descriptiva con los datos esenciales de la unidad.
-     */
+    
+    // Devuelve una línea de texto con los datos principales (se usa en los listados).
     @Override
     public String toString() {
         return "[" + (tipo != null ? tipo.name() : "VEHICULO") + "] " +
@@ -313,7 +230,7 @@ public abstract class Vehiculo implements Vendible, Comparable<Vehiculo>, Serial
     }
 
     // =========================================================================
-    // GETTERS Y SETTERS (ENCAPSULAMIENTO JAVABEAN)
+    // GETTERS Y SETTERS(leer y modificar los atributos) (ENCAPSULAMIENTO JAVABEAN)
     // =========================================================================
 
     public String getPatente() {
