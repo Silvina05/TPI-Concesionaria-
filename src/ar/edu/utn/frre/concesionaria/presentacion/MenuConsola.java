@@ -8,40 +8,28 @@ import ar.edu.utn.frre.concesionaria.servicio.ConcesionariaServicio;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Capa de Presentación: Menú Interactivo por Consola
- * <p>
- * Gestiona de manera centralizada toda la interacción con el usuario mediante
- * la entrada estándar ({@link System#in}) y la salida formateada por consola ({@link System#out}).
- * </p>
- * 
- * <h3>Principios de Diseño y Ejes Técnicos Aplicados:</h3>
- * <ul>
- *   <li><b>Separación de Responsabilidades (Eje 2 - Diseño vs. Negocio):</b> Esta clase es puramente
- *       de interfaz y vista; delega toda la lógica comercial, validaciones y persistencia en
- *       {@link ConcesionariaServicio}, sin mezclar lógica de negocio con la entrada de datos.</li>
- *   <li><b>Control de Errores y Robustez (Eje 6):</b> Captura de forma diferenciada
- *       las excepciones de negocio comprobadas ({@link ConcesionariaException}) para presentar
- *       mensajes de error amigables sin terminar abruptamente la ejecución del programa.</li>
- *   <li><b>Estructuras de Control e Interacción Continua (Eje 8):</b> Implementa un bucle
- *       interactivo {@code do-while} con estructura de bifurcación {@code switch-case} y menú navegable.</li>
- *   <li><b>Clases Envolventes / Wrappers y Parseo Seguro (Eje 9):</b> Sanitiza los datos ingresados
- *       utilizando {@link Integer#parseInt(String)} y {@link Double#parseDouble(String)} dentro de
- *       bloques {@code try-catch} capturando {@link NumberFormatException} para resistir entradas no válidas.</li>
- * </ul>
- * 
- * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
- * <p>
- * <b>Es un POJO, pero NO es un JavaBean:</b>
- * </p>
- * <ul>
- *   <li><b>Es un POJO:</b> Es un objeto simple Java puro para gestionar la interfaz de consola, sin depender de librerías GUI complejas.</li>
- *   <li><b>No es un JavaBean:</b> No implementa {@code Serializable}, no posee constructor público vacío (exige el servicio
- *       inyectado en su constructor) y no es una entidad de datos con propiedades getter/setter.</li>
- * </ul>
- * 
- * Cumple con los Ejes Técnicos N° 2, 8 y 9 del programa de la cátedra.
- */
+/* Capa de Presentación: Menú Interactivo por Consola
+Gestiona de manera centralizada toda la interacción con el usuario mediante
+ la entrada estándar ({@link System#in}) y la salida formateada por consola ({@link System#out}).
+
+Principios de Diseño y Ejes Técnicos Aplicados:
+Separación de Responsabilidades (Eje 2 - Diseño vs. Negocio): Esta clase es puramente
+       de interfaz y vista; delega toda la lógica comercial, validaciones y persistencia en
+       {@link ConcesionariaServicio}, sin mezclar lógica de negocio con la entrada de datos.
+Control de Errores y Robustez (Eje 6): Captura de forma diferenciada
+        las excepciones de negocio comprobadas ({@link ConcesionariaException}) para presentar
+        mensajes de error amigables sin terminar abruptamente la ejecución del programa.
+ Estructuras de Control e Interacción Continua (Eje 8): Implementa un bucle
+        interactivo {@code do-while} con estructura de bifurcación {@code switch-case} y menú navegable.
+Clases Envolventes / Wrappers y Parseo Seguro (Eje 9): Sanitiza los datos ingresados
+        utilizando {@link Integer#parseInt(String)} y {@link Double#parseDouble(String)} dentro de
+        bloques {@code try-catch} capturando {@link NumberFormatException} para resistir entradas no válidas.
+
+¿Es un POJO o un JavaBean?</h3>>Es un POJO, pero NO es un JavaBean:</b>
+Es un POJO:</b> Es un objeto simple Java puro para gestionar la interfaz de consola, sin depender de librerías GUI complejas.</li>
+No es un JavaBean:</b> No implementa {@code Serializable}, no posee constructor público vacío (exige el servicio
+        inyectado en su constructor) y no es una entidad de datos con propiedades getter/setter.</li>
+ Cumple con los Ejes Técnicos N° 2, 8 y 9 del programa de la cátedra.*/
 public class MenuConsola {
 
     /** Instancia del servicio de negocio inyectado. */
