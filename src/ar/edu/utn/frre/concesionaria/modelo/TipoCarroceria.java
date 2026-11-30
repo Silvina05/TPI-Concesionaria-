@@ -1,14 +1,8 @@
 package ar.edu.utn.frre.concesionaria.modelo;
 
-/**
- * Enumerativo con Seguridad de Tipos: TipoCarroceria
- * <p>
- * Representa la tipología estructural y de diseño exterior de la carrocería
- * de automóviles y camionetas.
- * </p>
- * 
- * Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)".
- */
+/* Enumerativo con Seguridad de Tipos: TipoCarroceria
+Representa la tipología estructural y de diseño exterior de la carrocería de automóviles y camionetas.
+Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)". */
 public enum TipoCarroceria {
     
     /** Vehículo de tres volúmenes con baúl separado del habitáculo. */
@@ -38,11 +32,8 @@ public enum TipoCarroceria {
         this.nombre = nombre;
     }
 
-    /**
-     * Retorna el nombre descriptivo de la carrocería.
-     * 
-     * @return Nombre legible de la carrocería.
-     */
+     /* Retorna el nombre descriptivo de la carrocería.
+        @return Nombre legible de la carrocería.*/
     public String getNombre() {
         return nombre;
     }
