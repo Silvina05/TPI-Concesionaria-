@@ -1,37 +1,24 @@
 package ar.edu.utn.frre.concesionaria.modelo;
 
-/**
- * Entidad Concreta: Moto (Motocicleta)
- * <p>
- * Representa una especialización de la clase abstracta {@link Vehiculo}.
- * Modela el segmento de vehículos de dos ruedas motorizados, incorporando atributos
- * específicos como la cilindrada del motor en centímetros cúbicos (cc) y el estilo
- * de moto (Deportiva, Scooter, Custom, Enduro, Naked) a través del enum {@link EstiloMoto}.
- * </p>
- * 
- * <h3>Conceptos POO aplicados:</h3>
- * <ul>
- *   <li><b>Herencia (extends):</b> Especializa la clase base {@link Vehiculo}
- *       reutilizando la identidad, marca, modelo y precio.</li>
- *   <li><b>Polimorfismo (Override):</b> Sobrescribe {@link #calcularImpuestoCategoria()}
- *       con una alícuota progresiva en función de la cilindrada (5% hasta 250cc, 9% en alta cilindrada)
- *       y {@link #mostrarFichaTecnica()} con los datos del motovehículo.</li>
- *   <li><b>Encapsulamiento:</b> Métodos accesores y mutadores para atributos propios.</li>
- * </ul>
- * 
- * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
- * <p>
- * <b>Es tanto un POJO como un JavaBean:</b>
- * </p>
- * <ul>
- *   <li><b>Es un POJO:</b> Es un objeto ordinario de Java (Plain Old Java Object) sin acoplamientos ajenos a Java SE.</li>
- *   <li><b>Es un JavaBean:</b> Hereda {@link java.io.Serializable}, posee un constructor público sin argumentos ({@code public Moto()}),
- *       encapsula sus atributos en forma estrictamente privada ({@code cilindradaCc}, {@code estiloMoto}) y expone
- *       métodos públicos getters y setters.</li>
- * </ul>
- * 
- * Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".
- */
+/* Clase hija de Vehiculo (herencia): representa una motocicleta.
+ Reutiliza todo lo de Vehiculo y agrega la cilindrada y el estilo.
+Completa los métodos abstractos con sus propias reglas (polimorfismo).
+
+Conceptos POO aplicados:
+Herencia (extends): Especializa la clase base {@link Vehiculo}
+        reutilizando la identidad, marca, modelo y precio.
+Polimorfismo (Override): Sobrescribe {@link #calcularImpuestoCategoria()}
+       con una alícuota progresiva en función de la cilindrada (5% hasta 250cc, 9% en alta cilindrada)
+        y {@link #mostrarFichaTecnica()} con los datos del motovehículo.
+Encapsulamiento:Métodos accesores y mutadores para atributos propios.
+
+¿Es un POJO o un JavaBean?</h3>Es tanto un POJO como un JavaBean:</b>
+Es un POJO:</b> Es un objeto ordinario de Java (Plain Old Java Object) sin acoplamientos ajenos a Java SE.</li>
+Es un JavaBean:</b> Hereda {@link java.io.Serializable}, posee un constructor público sin argumentos ({@code public Moto()}),
+        encapsula sus atributos en forma estrictamente privada ({@code cilindradaCc}, {@code estiloMoto}) y expone
+        métodos públicos getters y setters.</li>
+
+ Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo". */
 public class Moto extends Vehiculo {
 
     /** Identificador de versión para serialización. */
@@ -48,16 +35,14 @@ public class Moto extends Vehiculo {
     private EstiloMoto estiloMoto;
 
     /* =========================================================================
-     * Modificación:
-     * Si solicitan agregar un atributo específico a Moto (por ejemplo: incluyeCasco,
-     * capacidadTanqueLitros, o tipoArranque), solo descomentar las líneas indicadas:
-     * ========================================================================= */
+     * Modificación/ ejemplo: agregar un atributo específico a Moto (por ejemplo: incluyeCasco,
+      capacidadTanqueLitros, o tipoArranque), solo descomentar las líneas indicadas:
+     ========================================================================= */
     // private Boolean incluyeCasco; // Descomentar en Modificación
 
-    /**
-     * Constructor por defecto sin argumentos (JavaBean).
-     * Setea el tipo de vehículo en MOTO e inicializa con valores estándar.
-     */
+    
+    /*Constructor por defecto sin argumentos (JavaBean).
+    Setea el tipo de vehículo en MOTO e inicializa con valores estándar. */
     public Moto() {
         super();
         this.setTipo(TipoVehiculo.MOTO);
@@ -66,20 +51,8 @@ public class Moto extends Vehiculo {
         // this.incluyeCasco = true; // Descomentar en Modificación
     }
 
-    /**
-     * Constructor completo parametrizado.
-     * 
-     * @param patente Identificador de matrícula de la moto.
-     * @param marca Fabricante o marca.
-     * @param modelo Nombre comercial del modelo.
-     * @param anio Año de fabricación.
-     * @param color Color del rodado.
-     * @param precioBase Valor base de lista.
-     * @param condicion NUEVO o USADO.
-     * @param kilometraje Rodaje en kilómetros.
-     * @param cilindradaCc Desplazamiento del motor en centímetros cúbicos.
-     * @param estiloMoto Estilo de diseño de la moto.
-     */
+    /* Constructor con todos los datos.
+   Los datos generales se pasan a Vehiculo con super(...) y los propios se guardan acá. */
     public Moto(String patente, String marca, String modelo, Integer anio,
                 String color, Double precioBase, CondicionVehiculo condicion,
                 Integer kilometraje, Integer cilindradaCc, EstiloMoto estiloMoto
@@ -92,15 +65,13 @@ public class Moto extends Vehiculo {
 
     // =========================================================================
     // SOBREESCRITURA POLIMÓRFICA (EJE 4)
+    //MÉTODOS QUE COMPLETAN LOS ABSTRACTOS DE VEHICULO
     // =========================================================================
 
-    /**
-     * Calcula la alícuota aplicable a motovehículos:
-     * - Cilindrada menor o igual a 250cc: alícuota reducida del 5% sobre el precio base.
-     * - Cilindrada superior a 250cc (alta cilindrada): alícuota del 9% sobre el precio base.
-     * 
-     * @return Importe en pesos del impuesto / arancel de categoría.
-     */
+      /* Calcula la alícuota aplicable a motovehículos:
+       - Cilindrada menor o igual a 250cc: alícuota reducida del 5% sobre el precio base.
+       - Cilindrada superior a 250cc (alta cilindrada): alícuota del 9% sobre el precio base.
+         @return Importe en pesos del impuesto / arancel de categoría. */
     @Override
     public double calcularImpuestoCategoria() {
         // Alícuota escalonada según cilindrada:
@@ -111,11 +82,8 @@ public class Moto extends Vehiculo {
         return getPrecioBase() * 0.05;
     }
 
-    /**
-     * Construye una ficha técnica multilínea con los datos particulares de la moto.
-     * 
-     * @return Cadena formateada para su impresión en pantalla.
-     */
+      /* Construye una ficha técnica multilínea con los datos particulares de la moto.
+        @return Cadena formateada para su impresión en pantalla. */
     @Override
     public String mostrarFichaTecnica() {
         StringBuilder sb = new StringBuilder();
@@ -138,11 +106,8 @@ public class Moto extends Vehiculo {
         return sb.toString();
     }
 
-    /**
-     * Representación textual de la moto complementada con cilindrada y estilo.
-     * 
-     * @return Cadena informativa de la motocicleta.
-     */
+      /*Representación textual de la moto complementada con cilindrada y estilo.
+        @return Cadena informativa de la motocicleta.*/
     @Override
     public String toString() {
         return super.toString() + " | Cilindrada: " + cilindradaCc + " cc | Estilo: " +
@@ -151,7 +116,7 @@ public class Moto extends Vehiculo {
     }
 
     // =========================================================================
-    // GETTERS Y SETTERS
+    // GETTERS Y SETTERS (leer y modificar los atributos)
     // =========================================================================
 
     public Integer getCilindradaCc() {
