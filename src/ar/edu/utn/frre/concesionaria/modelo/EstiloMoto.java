@@ -1,14 +1,8 @@
 package ar.edu.utn.frre.concesionaria.modelo;
 
-/**
- * Enumerativo con Seguridad de Tipos: EstiloMoto
- * <p>
- * Clasifica los distintos formatos y estilos de diseño de las motocicletas
- * comercializadas en el inventario.
- * </p>
- * 
- * Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)".
- */
+/* Enumerativo con Seguridad de Tipos: EstiloMoto
+Clasifica los distintos formatos y estilos de diseño de las motocicletasmcomercializadas en el inventario.
+ Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)" */
 public enum EstiloMoto {
     
     /** Motocicletas de altas prestaciones aerodinámicas y velocidad. */
@@ -29,20 +23,14 @@ public enum EstiloMoto {
     /** Denominación formal del estilo. */
     private final String estilo;
 
-    /**
-     * Constructor del enum para almacenar el estilo de moto.
-     * 
-     * @param estilo Nombre legible del estilo.
-     */
+    /* Constructor del enum para almacenar el estilo de moto.
+      @param estilo Nombre legible del estilo.*/
     EstiloMoto(String estilo) {
         this.estilo = estilo;
     }
 
-    /**
-     * Retorna el nombre legible del estilo de la motocicleta.
-     * 
-     * @return Nombre formal del estilo.
-     */
+    /*Retorna el nombre legible del estilo de la motocicleta.
+      @return Nombre formal del estilo*/
     public String getEstilo() {
         return estilo;
     }
