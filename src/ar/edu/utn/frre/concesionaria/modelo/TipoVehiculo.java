@@ -1,15 +1,10 @@
 package ar.edu.utn.frre.concesionaria.modelo;
 
-/**
- * Enumerativo con Seguridad de Tipos (Type-Safe Enum): TipoVehiculo
- * <p>
- * Representa las grandes categorías de vehículos comercializados por la concesionaria.
- * Evita el uso de cadenas "mágicas" o constantes enteras arbitrarias propensas a errores,
- * asegurando validación en tiempo de compilación.
- * </p>
- * 
- * Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)".
- */
+/*Enumerativo con Seguridad de Tipos (Type-Safe Enum): TipoVehiculo
+  Representa las grandes categorías de vehículos comercializados por la concesionaria.
+  Evita el uso de cadenas "mágicas" o constantes enteras arbitrarias propensas a errores,
+  asegurando validación en tiempo de compilación.
+Cumple con el Eje Técnico N° 7: "Tipos Enumerativos (Enums)".*/
 public enum TipoVehiculo {
     
     /** Segmento de vehículos de paseo particulares. */
@@ -33,11 +28,8 @@ public enum TipoVehiculo {
         this.descripcion = descripcion;
     }
 
-    /**
-     * Obtiene la descripción legible del tipo de vehículo.
-     * 
-     * @return Cadena descriptiva asociada.
-     */
+     /* Obtiene la descripción legible del tipo de vehículo.
+        @return Cadena descriptiva asociada.*/
     public String getDescripcion() {
         return descripcion;
     }
