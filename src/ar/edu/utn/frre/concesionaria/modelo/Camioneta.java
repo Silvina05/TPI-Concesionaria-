@@ -1,37 +1,24 @@
 package ar.edu.utn.frre.concesionaria.modelo;
 
-/**
- * Entidad Concreta: Camioneta (Utilitario / Pick-up)
- * <p>
- * Representa una especialización de la clase abstracta {@link Vehiculo}.
- * Modela los requerimientos específicos de vehículos utilitarios de carga y transporte,
- * incorporando su capacidad máxima de carga en kilogramos y la disponibilidad
- * de tracción en las cuatro ruedas (4x4).
- * </p>
- * 
- * <h3>Conceptos POO aplicados:</h3>
- * <ul>
- *   <li><b>Herencia (extends):</b> Hereda el estado general del vehículo y delega
- *       en {@code super(...)} la inicialización de atributos comunes.</li>
- *   <li><b>Polimorfismo (Override):</b> Implementa {@link #calcularImpuestoCategoria()}
- *       estableciendo un arancel promocional del 8% (por ser vehículo productivo/comercial)
- *       más un adicional fijo de verificación si cuenta con tracción integral 4x4.</li>
- *   <li><b>Encapsulamiento:</b> Métodos accesores y mutadores para los atributos propios.</li>
- * </ul>
- * 
- * <h3>Distinción Conceptual: ¿Es un POJO o un JavaBean?</h3>
- * <p>
- * <b>Es tanto un POJO como un JavaBean:</b>
- * </p>
- * <ul>
- *   <li><b>Es un POJO:</b> Objeto Java sin dependencias de frameworks externos.</li>
- *   <li><b>Es un JavaBean:</b> Cumple la especificación JavaBean al ser serializable (heredado de {@link Vehiculo}),
- *       poseer constructor por defecto {@code public Camioneta()}, atributos privados ({@code capacidadCargaKg}, {@code es4x4})
- *       y métodos getters y setters públicos.</li>
- * </ul>
- * 
- * Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".
- */
+/*Clase hija de Vehiculo (herencia): representa una camioneta.
+Reutiliza todo lo de Vehiculo y agrega la capacidad de carga y si es 4x4.
+Completa los métodos abstractos con sus propias reglas (polimorfismo).
+
+Conceptos POO aplicados:
+ Herencia (extends):Hereda el estado general del vehículo y delega
+     en {@code super(...)} la inicialización de atributos comunes.
+Polimorfismo (Override):Implementa {@link #calcularImpuestoCategoria()}
+     estableciendo un arancel promocional del 8% (por ser vehículo productivo/comercial)
+     más un adicional fijo de verificación si cuenta con tracción integral 4x4.
+Encapsulamiento: Métodos accesores y mutadores para los atributos propios.
+
+ ¿Es un POJO o un JavaBean?Es tanto un POJO como un JavaBean:
+Es un POJO: Objeto Java sin dependencias de frameworks externos.
+Es un JavaBean:Cumple la especificación JavaBean al ser serializable (heredado de {@link Vehiculo}),
+        poseer constructor por defecto {@code public Camioneta()}, atributos privados ({@code capacidadCargaKg}, {@code es4x4})
+        y métodos getters y setters públicos.
+
+Cumple con el Eje Técnico N° 4: "Herencia y Polimorfismo".*/
 public class Camioneta extends Vehiculo {
 
     /** Identificador de versión para serialización. */
@@ -45,19 +32,18 @@ public class Camioneta extends Vehiculo {
     private Double capacidadCargaKg;
     
     /** Indica si la unidad cuenta con tracción en las cuatro ruedas (4x4) o simple (4x2). */
+    // true si tiene tracción 4x4, false si es simple (4x2).
     private Boolean es4x4;
 
     /* =========================================================================
-     * Modificación:
-     * Si solicitan agregar un atributo específico a Camioneta (por ejemplo: tieneGanchoRemolque,
-     * tipoCabina (Simple/Doble), o potenciaHp), solo descomentar las líneas indicadas:
-     * ========================================================================= */
+     * Modificación/ejemplo: agregar un atributo específico a Camioneta (por ejemplo: tieneGanchoRemolque,
+     tipoCabina (Simple/Doble), o potenciaHp), solo descomentar las líneas indicadas:
+     ========================================================================= */
     // private Boolean tieneGanchoRemolque; // Descomentar en Modificación
 
-    /**
-     * Constructor por defecto sin argumentos (JavaBean).
-     * Setea el tipo de vehículo en CAMIONETA y asigna valores estándar por defecto.
-     */
+    
+    /* Constructor por defecto sin argumentos (JavaBean).
+     Setea el tipo de vehículo en CAMIONETA y asigna valores estándar por defecto.*/
     public Camioneta() {
         super();
         this.setTipo(TipoVehiculo.CAMIONETA);
@@ -66,20 +52,8 @@ public class Camioneta extends Vehiculo {
         // this.tieneGanchoRemolque = false; // Descomentar en Modificación
     }
 
-    /**
-     * Constructor completo parametrizado.
-     * 
-     * @param patente Matrícula o dominio del rodado.
-     * @param marca Fabricante del utilitario.
-     * @param modelo Denominación del modelo comercial.
-     * @param anio Año de producción.
-     * @param color Tonalidad de carrocería.
-     * @param precioBase Valor base de lista.
-     * @param condicion NUEVO o USADO.
-     * @param kilometraje Kilómetros acumulados.
-     * @param capacidadCargaKg Límite de carga en kg.
-     * @param es4x4 {@code true} si posee tracción integral, {@code false} si es 4x2.
-     */
+    /*Constructor con todos los datos.
+   Los datos generales se pasan a Vehiculo con super(...) y los propios se guardan acá. */
     public Camioneta(String patente, String marca, String modelo, Integer anio,
                      String color, Double precioBase, CondicionVehiculo condicion,
                      Integer kilometraje, Double capacidadCargaKg, Boolean es4x4
@@ -92,15 +66,10 @@ public class Camioneta extends Vehiculo {
 
     // =========================================================================
     // SOBREESCRITURA POLIMÓRFICA (EJE 4)
+    //MÉTODOS QUE COMPLETAN LOS ABSTRACTOS DE VEHICULO 
     // =========================================================================
 
-    /**
-     * Calcula la alícuota aplicable a camionetas y utilitarios:
-     * aplica un arancel diferencial del 8% sobre el precio base y suma un costo
-     * fijo de certificación técnica si cuenta con tracción 4x4.
-     * 
-     * @return Importe en pesos del impuesto / arancel de categoría.
-     */
+    // Impuesto de una camioneta: 8% del precio base, más $50.000 fijos si es 4x4.
     @Override
     public double calcularImpuestoCategoria() {
         // Las camionetas tienen un arancel reducido del 8% por considerarse vehículo productivo
@@ -112,11 +81,8 @@ public class Camioneta extends Vehiculo {
         return arancel;
     }
 
-    /**
-     * Construye una ficha técnica formateada con los datos específicos de camioneta.
-     * 
-     * @return Cadena formateada para su impresión en pantalla.
-     */
+    /*Construye una ficha técnica formateada con los datos específicos de camioneta.
+      @return Cadena formateada para su impresión en pantalla */
     @Override
     public String mostrarFichaTecnica() {
         StringBuilder sb = new StringBuilder();
@@ -139,11 +105,8 @@ public class Camioneta extends Vehiculo {
         return sb.toString();
     }
 
-    /**
-     * Representación textual de la camioneta complementada con carga y tracción.
-     * 
-     * @return Cadena informativa del utilitario.
-     */
+     /* Representación textual de la camioneta complementada con carga y tracción.
+         @return Cadena informativa del utilitario.*/
     @Override
     public String toString() {
         return super.toString() + " | Carga: " + capacidadCargaKg + " kg | 4x4: " +
@@ -152,7 +115,7 @@ public class Camioneta extends Vehiculo {
     }
 
     // =========================================================================
-    // GETTERS Y SETTERS
+    // GETTERS Y SETTERS (leer y modificar los atributos)
     // =========================================================================
 
     public Double getCapacidadCargaKg() {
