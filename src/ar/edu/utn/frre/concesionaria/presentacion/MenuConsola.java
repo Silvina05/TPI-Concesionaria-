@@ -380,7 +380,7 @@ public class MenuConsola {
         System.out.println(" - Unidades 0 Km (Nuevas):       " + cantNuevos);
         System.out.println(" - Unidades Usadas con rodaje:   " + cantUsados);
         System.out.println("-----------------------------------------------------------------------");
-        System.out.println(" VALOR TOTAL ESTIMADO DEL STOCK:  $" + valorTotal);
+         System.out.printf("VALOR TOTAL ESTIMADO DEL STOCK: $%,.2f%n", valorTotal);
         System.out.println("=======================================================================");
     }
 
